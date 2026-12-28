@@ -1,0 +1,10 @@
+{
+  "kind": "evm_contracts",
+  "contracts": [
+    {
+      "contract": "TimeLockMerkleDropH09",
+      "constructorArgs": []
+    }
+  ],
+  "notes": "Contracts-only Sepolia launch of one standalone contract, TimeLockMerkleDropH09 (symbol TLMD09, totalSupply 0): Hour 09 of 24 of the Secret Santa (#simsanta) hourly Time-Lock Merkle Drop for cee.wtf, 'Hour 09 - DIDWord: 120 Bits Hiding Inside xb2urvqt5f4zzccjs46hysbf'. It is a non-token, time-locked Merkle claim vault: no token, no minting, no fees, no pausing, no proxy or upgrade path. The constructor takes zero arguments and never reads block.timestamp, so it cannot revert on the clock; every parameter is baked in: DROP_HOUR = 9, UNLOCK_AT = 1798682400 (2026-12-31T02:00:00Z), EXPIRES_AT = 1798768800 (2027-01-01T02:00:00Z, an exact 86400-second window), MERKLE_ROOT = 0xf8bb0e476f5f3a25a28efc80259018f00f923f9b42171daf3ad5e9d156cbcefd. Ownership is not taken from msg.sender (the factory): the constructor passes the constant INITIAL_OWNER = 0x293a101C65A367263141E0F354f1c6fCD190CEf3, the launch owner, to OpenZeppelin Ownable, which is why no $owner argument appears here. claim(index, leaf, proof) reverts NotYetUnlocked before UNLOCK_AT, DropExpired at or after EXPIRES_AT, AlreadyClaimed for a used index and InvalidProof when MerkleProof.verify(proof, MERKLE_ROOT, leaf) fails; otherwise it sets the index in a packed bitmap, records the caller, leaf and uint64 timestamp, and emits DropClaimed. Any caller holding a valid proof may claim and is recorded as claimant. Views: symbol, totalSupply, isWindowOpen, isClaimed, claimRecord, verifyLeaf. The owner's only power is sweepAfterExpiry(address payable to), nonReentrant and onlyOwner, which sends the contract's optional native ETH balance to a non-zero recipient only when block.timestamp >= EXPIRES_AT; Ownable's transferOwnership and renounceOwnership apply to that one power. The contract accepts plain ETH through receive(); the launch sends none."
+}
